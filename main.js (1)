@@ -1,1 +1,91 @@
-console.log('Hello World!');
+// --- QUIZ LOGIC ---
+const questions = [
+    { q: "Which protocol is used for secure web browsing?", a: ["HTTP", "HTTPS"], c: 1 },
+    { q: "What is the brain of the computer?", a: ["RAM", "CPU"], c: 1 },
+    { q: "What does SQL stand for?", a: ["Simple Query", "Structured Query"], c: 1 },
+    { q: "1 Kilobyte is equal to how many Bytes?", a: ["1024", "1000"], c: 0 }
+];
+
+let qIdx = 0, score = 0, timeLeft = 30, timer;
+
+function showQuestion() {
+    const qText = document.getElementById('q-text');
+    if (!qText || qIdx >= questions.length) return endQuiz();
+    
+    const q = questions[qIdx];
+    qText.innerText = q.q;
+    document.getElementById('progress-bar').style.width = `${(qIdx / questions.length) * 100}%`;
+    
+    const btnBox = document.getElementById('q-options');
+    btnBox.innerHTML = "";
+    q.a.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.className = "action-btn";
+        b.innerText = opt;
+        b.addEventListener('click', () => {
+            if (i === q.c) score++;
+            qIdx++;
+            showQuestion();
+        });
+        btnBox.appendChild(b);
+    });
+}
+
+function startQuiz() {
+    document.getElementById('quiz-intro').classList.add('hidden');
+    document.getElementById('quiz-play').classList.remove('hidden');
+    showQuestion();
+    timer = setInterval(() => {
+        timeLeft--;
+        const timerDisplay = document.getElementById('timer');
+        if(timerDisplay) timerDisplay.innerText = `00:${timeLeft < 10 ? '0'+timeLeft : timeLeft}`;
+        if (timeLeft <= 0) endQuiz();
+    }, 1000);
+}
+
+function endQuiz() {
+    clearInterval(timer);
+    document.getElementById('quiz-play').classList.add('hidden');
+    document.getElementById('quiz-end').classList.remove('hidden');
+    document.getElementById('final-score').innerText = `Score: ${score} / ${questions.length}`;
+}
+
+// --- LOGIN LOGIC ---
+let generatedOTP = "";
+
+function handleLogin() {
+    const u = document.getElementById('user-in').value;
+    const p = document.getElementById('pass-in').value;
+    if (u === "che" && p === "123") {
+        generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+        document.getElementById('otp-display').innerText = generatedOTP;
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('otp-view').classList.remove('hidden');
+    } else {
+        alert("Mali ang Username o Password!");
+    }
+}
+
+function handleVerify() {
+    const input = document.getElementById('otp-in').value;
+    if (input === generatedOTP) {
+        alert("Access Granted!");
+        window.location.href = "index.html";
+    } else {
+        alert("Mali ang OTP code.");
+    }
+}
+
+// --- EVENT LISTENERS (The CSP Fix) ---
+document.addEventListener('DOMContentLoaded', () => {
+    // Quiz Buttons
+    const startBtn = document.querySelector('[data-action="start-quiz"]');
+    if (startBtn) startBtn.addEventListener('click', startQuiz);
+
+    // Login Buttons
+    const loginBtn = document.querySelector('[data-action="login"]');
+    if (loginBtn) loginBtn.addEventListener('click', handleLogin);
+
+    const verifyBtn = document.querySelector('[data-action="verify"]');
+    if (verifyBtn) verifyBtn.addEventListener('click', handleVerify);
+});
